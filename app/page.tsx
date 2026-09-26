@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { courses } from "@/lib/courses";
+import { redirect } from "next/navigation";
+import { getBlueprint } from "@/lib/blueprint-store";
+import { getCourses } from "@/lib/catalog";
 import { listNotes } from "@/lib/notes-store";
 
 export const dynamic = "force-dynamic";
 
 export default function Home() {
+  const blueprint = getBlueprint();
+  if (!blueprint) {
+    redirect("/setup");
+  }
+
+  const courses = getCourses();
   const notes = listNotes();
 
   return (
@@ -27,17 +35,25 @@ export default function Home() {
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <div>
               <p className="mb-4 text-sm font-bold uppercase tracking-[0.22em] text-[#d9482e]">
-                Lecture compression desk
+                {blueprint.department}
               </p>
               <h1 className="max-w-4xl text-5xl font-black leading-[0.95] tracking-normal sm:text-7xl">
                 Turn crowded slide decks into exam-ready short notes.
               </h1>
             </div>
-            <p className="max-w-xl text-lg leading-8 text-[#4d463e]">
-              Upload one or many PPTX files per course, extract slide text,
-              strip noise, compress repeated topics, then generate
-              blueprint-aware notes that classmates can open or download.
-            </p>
+            <div className="max-w-xl">
+              <p className="text-lg leading-8 text-[#4d463e]">
+                Courses and exam sections come from your uploaded blueprint.
+                Open a course, add its lecture decks, and generate
+                blueprint-targeted short notes.
+              </p>
+              <Link
+                href="/setup"
+                className="mt-4 inline-block text-xs font-bold uppercase tracking-[0.18em] text-[#635a4d] underline hover:text-[#d9482e]"
+              >
+                Reconfigure blueprint
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -62,15 +78,19 @@ export default function Home() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="rounded-full border border-[#17130f]/20 px-3 py-1 text-xs font-bold">
-                    Open
+                    {course.sections.length > 0
+                      ? `${course.sections.length} section${course.sections.length === 1 ? "" : "s"}`
+                      : "Open"}
                   </span>
                 </div>
                 <h3 className="mt-8 text-2xl font-black leading-tight">
                   {course.title}
                 </h3>
-                <p className="mt-3 text-sm leading-6 text-[#635a4d]">
-                  {course.description}
-                </p>
+                {course.description && (
+                  <p className="mt-3 text-sm leading-6 text-[#635a4d]">
+                    {course.description}
+                  </p>
+                )}
               </Link>
             ))}
           </div>
