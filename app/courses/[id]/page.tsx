@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CourseWorkspace from "@/components/course-workspace";
-import { getCourse } from "@/lib/courses";
+import { getCourseById } from "@/lib/catalog";
+
+export const dynamic = "force-dynamic";
 
 export default async function CoursePage({
   params,
@@ -9,7 +11,7 @@ export default async function CoursePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const course = getCourse(id);
+  const course = getCourseById(id);
 
   if (!course) {
     notFound();
@@ -29,9 +31,11 @@ export default async function CoursePage({
             <h1 className="mt-4 text-5xl font-black leading-none">
               {course.title}
             </h1>
-            <p className="mt-5 text-lg leading-8 text-[#4d463e]">
-              {course.description}
-            </p>
+            {course.description && (
+              <p className="mt-5 text-lg leading-8 text-[#4d463e]">
+                {course.description}
+              </p>
+            )}
           </div>
           <CourseWorkspace course={course} />
         </section>
