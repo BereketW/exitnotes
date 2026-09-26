@@ -27,6 +27,186 @@ export type BlueprintAnalysisResult = {
   diagnostics: GenerationDiagnostics;
 };
 
+export type CatalogCourseDraft = {
+  title: string;
+  description?: string;
+  sections: BlueprintSection[];
+};
+
+export type CatalogAnalysisResult = {
+  department: string;
+  courses: CatalogCourseDraft[];
+  diagnostics: GenerationDiagnostics;
+};
+
+// ---------------------------------------------------------------------------
+// Global setup: analyze one blueprint into department + courses + per-course
+// exam sections. Used by the /setup flow to seed the whole app.
+// ---------------------------------------------------------------------------
+
+export async function analyzeBlueprintToCatalog(input: {
+  blueprintText: string;
+}): Promise<CatalogAnalysisResult> {
+  const prompt = buildCatalogPrompt(input.blueprintText);
+  const completion = await runModel(prompt, {
+    maxTokens: 8192,
+    label: "catalog",
+  });
+
+  if (completion && completion.text) {
+    const parsed = parseCatalog(completion.text);
+    if (parsed && parsed.courses.length > 0) {
+      return {
+        department: parsed.department,
+        courses: parsed.courses,
+        diagnostics: buildDiagnostics({
+          completion,
+          promptChars: prompt.length,
+          output: completion.text,
+          usedFallback: false,
+          note:
+            completion.finishReason === "MAX_TOKENS" ||
+            completion.finishReason === "length"
+              ? "Analysis hit the token limit and may be incomplete."
+              : null,
+        }),
+      };
+    }
+  }
+
+  const fallback = fallbackCatalog(input.blueprintText);
+  return {
+    department: fallback.department,
+    courses: fallback.courses,
+    diagnostics: buildDiagnostics({
+      completion,
+      promptChars: prompt.length,
+      output: JSON.stringify(fallback),
+      usedFallback: true,
+      note: completion
+        ? "Could not parse model output; derived courses from the blueprint text."
+        : "No AI provider configured; derived courses from the blueprint text.",
+    }),
+  };
+}
+
+function buildCatalogPrompt(blueprintText: string) {
+  return `You are setting up an exit-exam study app from a department's exam blueprint.
+
+Read the blueprint and extract:
+1. The department/program name.
+2. Every course/subject it covers.
+3. For each course, the exam sections/units and the key exam points per section
+   (topics, definitions, skills, likely question types, and marks/weight if stated).
+
+Return ONLY valid JSON in exactly this shape, no prose, no markdown fences:
+{"department":"...","courses":[{"title":"...","description":"...","sections":[{"title":"...","weight":"","keyPoints":["...","..."]}]}]}
+- "description" is a one-line summary of the course (optional, may be "").
+- "weight" is optional; use "" if unknown.
+- Keep keyPoints concise and exam-focused.
+- Include every course you can identify; do not merge distinct courses.
+
+Exam blueprint:
+${blueprintText}`;
+}
+
+type ParsedCatalog = { department: string; courses: CatalogCourseDraft[] };
+
+function parseCatalog(text: string): ParsedCatalog | null {
+  const json = extractJsonObject(text);
+  if (!json) {
+    return null;
+  }
+  try {
+    const data = JSON.parse(json) as {
+      department?: string;
+      courses?: Array<{
+        title?: string;
+        description?: string;
+        sections?: Array<{ title?: string; weight?: string; keyPoints?: unknown }>;
+      }>;
+    };
+    if (!Array.isArray(data.courses)) {
+      return null;
+    }
+    const courses: CatalogCourseDraft[] = data.courses
+      .map((course) => ({
+        title: String(course.title ?? "").trim(),
+        description: course.description ? String(course.description).trim() : undefined,
+        sections: Array.isArray(course.sections)
+          ? course.sections
+              .map((section) => ({
+                title: String(section.title ?? "").trim(),
+                weight: section.weight ? String(section.weight).trim() : undefined,
+                keyPoints: Array.isArray(section.keyPoints)
+                  ? section.keyPoints.map((p) => String(p).trim()).filter(Boolean)
+                  : [],
+              }))
+              .filter((s) => s.title || s.keyPoints.length > 0)
+          : [],
+      }))
+      .filter((course) => course.title);
+
+    return {
+      department: String(data.department ?? "").trim() || "Department",
+      courses,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function fallbackCatalog(blueprintText: string): ParsedCatalog {
+  const lines = blueprintText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const courses: CatalogCourseDraft[] = [];
+  let current: CatalogCourseDraft | null = null;
+
+  for (const line of lines) {
+    const isBullet = /^[-*•]/.test(line);
+    const cleaned = line.replace(/^#{1,6}\s+/, "").replace(/^[-*•]\s*/, "").trim();
+    const looksLikeCourse =
+      !isBullet &&
+      (/^(course|subject|module|unit)\b/i.test(line) ||
+        /^#{1,3}\s/.test(line) ||
+        (cleaned.length <= 80 && !/[.;,]$/.test(cleaned)));
+
+    if (looksLikeCourse) {
+      current = { title: cleaned, sections: [{ title: "Exam topics", keyPoints: [] }] };
+      courses.push(current);
+    } else if (current) {
+      current.sections[0].keyPoints.push(cleaned);
+    } else {
+      current = { title: "General", sections: [{ title: "Exam topics", keyPoints: [cleaned] }] };
+      courses.push(current);
+    }
+  }
+
+  return {
+    department: "Department",
+    courses: courses.slice(0, 40),
+  };
+}
+
+// Tolerant JSON extraction shared by the parsers: strips code fences and grabs
+// the outermost { ... } object.
+function extractJsonObject(text: string): string | null {
+  let body = text.trim();
+  const fence = body.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) {
+    body = fence[1].trim();
+  }
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) {
+    return null;
+  }
+  return body.slice(start, end + 1);
+}
+
 // ---------------------------------------------------------------------------
 // Step 1: analyze the exit-exam blueprint into key points per section.
 // ---------------------------------------------------------------------------
@@ -112,21 +292,14 @@ Lecture extract (context only):
 ${input.compressedMarkdown.slice(0, 12000)}`;
 }
 
-// Tolerant JSON extraction: strips code fences and grabs the outermost object.
 function parseSections(text: string): BlueprintSection[] {
-  let body = text.trim();
-  const fence = body.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fence) {
-    body = fence[1].trim();
-  }
-  const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
-  if (start === -1 || end === -1 || end <= start) {
+  const json = extractJsonObject(text);
+  if (!json) {
     return [];
   }
 
   try {
-    const data = JSON.parse(body.slice(start, end + 1)) as {
+    const data = JSON.parse(json) as {
       sections?: Array<{
         title?: string;
         weight?: string;
