@@ -1,5 +1,5 @@
 import { compressDecks } from "@/lib/compress";
-import { getCourse } from "@/lib/courses";
+import { getCourseById } from "@/lib/catalog";
 import { generateNotes, type BlueprintSection } from "@/lib/notes";
 import { saveNote } from "@/lib/notes-store";
 import type { ExtractedDeck } from "@/lib/pptx";
@@ -20,19 +20,25 @@ export async function POST(request: Request) {
     }
 
     if (!body.decks || body.decks.length === 0) {
-      return Response.json({ error: "Upload PPTX files before generating." }, { status: 400 });
+      return Response.json({ error: "Upload PPTX or PDF files before generating." }, { status: 400 });
     }
 
-    const course = getCourse(body.courseId);
+    const course = getCourseById(body.courseId);
     if (!course) {
       return Response.json({ error: "Unknown course." }, { status: 404 });
     }
+
+    // Use the client-supplied sections, else the course's blueprint sections.
+    const blueprintSections =
+      body.blueprintSections && body.blueprintSections.length > 0
+        ? body.blueprintSections
+        : course.sections;
 
     const compressed = compressDecks(body.decks);
     const { markdown, diagnostics } = await generateNotes({
       courseTitle: course.title,
       blueprintText: body.blueprint ?? "",
-      blueprintSections: body.blueprintSections,
+      blueprintSections,
       compressedMarkdown: compressed.markdown,
     });
 
@@ -44,7 +50,7 @@ export async function POST(request: Request) {
       markdown,
       compressedMarkdown: compressed.markdown,
       blueprint: body.blueprint ?? "",
-      blueprintSections: body.blueprintSections,
+      blueprintSections,
       deckCount: body.decks.length,
       slideCount: compressed.totalSlides,
       sourceFiles: body.decks.map((deck) => deck.fileName),
