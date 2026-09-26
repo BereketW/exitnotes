@@ -1,0 +1,226 @@
+{
+  "department": "Bachelor of Science Degree in Computer Science and Engineering",
+  "createdAt": "2026-06-05T11:16:19.675Z",
+  "courses": [
+    {
+      "id": "fundamentals-of-programming",
+      "title": "Fundamentals of Programming",
+      "sections": [
+        {
+          "title": "Basics of Programming",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Describe programming syntax and semantics (Remembering, Understanding)",
+            "Use control flow structures and functions to solve problems (Application, Analysis)",
+            "Write programs using standard language infrastructure (Creation/Synthesis)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "object-oriented-programming",
+      "title": "Object Oriented Programming",
+      "sections": [
+        {
+          "title": "OOP Concepts and Application",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Discuss OOP concepts: data abstraction, encapsulation, information hiding, inheritance, polymorphism (Remembering, Understanding)",
+            "Explain the difference between object-oriented and procedural programming (Understanding, Analysis)",
+            "Design, implement, and test GUI-based applications for real-world problems (Creation/Synthesis, Psychomotor, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-structures-and-algorithm",
+      "title": "Data Structures and Algorithm",
+      "sections": [
+        {
+          "title": "Algorithm Analysis and Data Structures",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Analyze the performance of algorithms (time and space complexity) (Analysis, Evaluation)",
+            "Propose appropriate data structure algorithms for efficient problem-solving (Evaluation, Creation/Synthesis, Affective)",
+            "Evaluate and use suitable sorting, searching, and hashing techniques (Application, Evaluation)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fundamentals-of-software-engineering",
+      "title": "Fundamentals of Software Engineering",
+      "sections": [
+        {
+          "title": "Software Development Lifecycle",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Explain software development processes (Understanding)",
+            "Discuss software requirement engineering processes, methods, tools, and techniques (Understanding)",
+            "Apply object-oriented design models to develop software documentation (Application, Psychomotor, Affective)",
+            "Evaluate software testing and maintenance (Evaluation)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "database-systems",
+      "title": "Database Systems",
+      "sections": [
+        {
+          "title": "Database Concepts and Design",
+          "weight": "8.88%",
+          "keyPoints": [
+            "Describe basic concepts of database systems, models (ERD, relational database) (Remembering, Understanding)",
+            "Apply principles of minimization redundancy and normalization theory for database design (Application, Analysis, Affective)",
+            "Apply SQL commands to create, update, and operate a relational database (Creation/Synthesis, Affective)",
+            "Create a database system using the 3-Schema architecture (Application, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "digital-logic-design",
+      "title": "Digital Logic Design",
+      "sections": [
+        {
+          "title": "Digital Systems and Circuit Design",
+          "weight": "8.88%",
+          "keyPoints": [
+            "Distinguish analog and digital systems; apply positional notations, number systems, computer codes (Understanding)",
+            "Apply Boolean algebra and Karnaugh maps to simplify and design logic circuits (Application, Affective)",
+            "Apply combinational and sequential circuit concepts in designing digital systems (Application, Evaluation, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-organization-architecture",
+      "title": "Computer Organization & Architecture",
+      "sections": [
+        {
+          "title": "Computer Architecture Fundamentals",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Illustrate elementary concepts of computer architecture (register transfer language, micro-operations, instruction cycle, control unit) (Remembering, Understanding, Application)",
+            "Describe the design of basic computer with instruction formats & addressing modes (Understanding, Application)",
+            "Interpret concepts of pipelining, multiprocessors, and inter-processor communication (Analysis, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operating-system",
+      "title": "Operating System",
+      "sections": [
+        {
+          "title": "Operating System Concepts and Management",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Describe fundamental concepts of computer operating systems (Understanding)",
+            "Analyze scheduling, deadlocks, memory management, process synchronization, system calls, file management (Application, Analysis)",
+            "Evaluate how operating systems handle processes, threads, and communication (Analysis, Evaluation)",
+            "Implement fundamental OS structures (Processes, system calls, scheduling, virtual memory, file systems) (Analysis, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microcontroller-interfacing",
+      "title": "Microcontroller & Interfacing",
+      "sections": [
+        {
+          "title": "Microcontroller Systems and Interfacing",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Explain the general construction of microcontroller systems (Understanding)",
+            "Compare microprocessors and microcontrollers (Application)",
+            "Understand programming and interfacing techniques of 8086 microprocessor (Understanding, Application)",
+            "Explain architectures of 8086 microprocessors (Understanding)",
+            "Analyze basic concepts and programming of ARM microcontroller (Evaluation, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-communication-and-computer-networks",
+      "title": "Data Communication and Computer Networks",
+      "sections": [
+        {
+          "title": "Network Fundamentals and Design",
+          "weight": "8.88%",
+          "keyPoints": [
+            "Identify basic concepts, principles, and applications of data communication and computer networking (Remembering, Understanding)",
+            "Apply protocols in layered architecture (OSI and TCP/IP) (Application, Analysis, Affective)",
+            "Design and implement a network using classless/classful IP addressing and sub-netting (Analysis, Evaluation, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-systems-security",
+      "title": "Computer Systems Security",
+      "sections": [
+        {
+          "title": "Security Protocols and Defense Mechanisms",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Explain fundamentals of security protocols (Understanding)",
+            "Explain network vulnerabilities, attacks, defense mechanisms, and cryptographic protection (Understanding, Analysis)",
+            "Describe the importance of network principles and architecture to security operations (Analysis)",
+            "Evaluate cryptographic techniques/algorithms to maintain security in networked systems (Application, Evaluation, Psychomotor)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "distributed-system",
+      "title": "Distributed System",
+      "sections": [
+        {
+          "title": "Distributed Systems Concepts and Algorithms",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Discuss theoretical concepts of distributed systems (Understanding)",
+            "Examine how modern distributed systems meet contemporary application demands (Evaluation)",
+            "Apply distributed algorithms for synchronization, concurrency, coordination, transactions, replication, fault tolerance (Understanding, Application, Evaluation)",
+            "Utilize core distributed algorithms to address challenges in developing distributed systems (Psychomotor, Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compiler-design",
+      "title": "Compiler Design",
+      "sections": [
+        {
+          "title": "Compiler Phases and Tools",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Discuss phases of compilation, structures of compilers, and compiler construction tools (Understanding)",
+            "Explain the use of metadata in run-time representations of objects and activation records (Analysis, Evaluation)",
+            "Demonstrate the generation of lexical analyzer using lexical analyzer generator tool (Application, Affective)",
+            "Use formal grammars to specify syntax of languages and declarative tools to generate parsers (Evaluation)",
+            "Generate low-level code for calling functions in modern languages (Affective)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "introduction-to-artificial-intelligence",
+      "title": "Introduction to Artificial Intelligence",
+      "sections": [
+        {
+          "title": "AI Principles and Applications",
+          "weight": "6.67%",
+          "keyPoints": [
+            "Discuss the basic principles of AI (Understanding)",
+            "Identify various AI search algorithms (Application)",
+            "Apply knowledge representation, reasoning, and machine learning techniques to solve real-world problems (Application, Evaluation)",
+            "Develop a simple knowledge-based system (Evaluation, Psychomotor, Affective)"
+          ]
+        }
+      ]
+    }
+  ]
+}
