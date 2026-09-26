@@ -133,7 +133,7 @@ Yes — **1k to 10k tokens is realistic** for a full course worth of lectures. T
 
 Shall we start building? I'll scaffold the full Next.js app with:
 
-1. PPTX → clean MD pipeline
+1. PPTX → clean MD pipelinex`
 2. Smart compression before Claude
 3. Blueprint-aware note generation
 4. Sharing + download
