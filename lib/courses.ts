@@ -4,7 +4,8 @@ export type Course = {
   description: string;
 };
 
-export const courses: Course[] = [
+// Built-in fallback catalog used until a global blueprint is set up.
+export const builtInCourses: Course[] = [
   {
     id: "programming-fundamentals",
     title: "Programming Fundamentals",
@@ -78,5 +79,5 @@ export const courses: Course[] = [
 ];
 
 export function getCourse(id: string) {
-  return courses.find((course) => course.id === id);
+  return builtInCourses.find((course) => course.id === id);
 }
