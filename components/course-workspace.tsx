@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { Course } from "@/lib/courses";
+import type { CatalogCourse } from "@/lib/catalog";
 import type { ExtractedDeck } from "@/lib/pptx";
-import type { GenerationDiagnostics } from "@/lib/gemini";
+import type { GenerationDiagnostics } from "@/lib/llm";
 
 type UploadState =
   | "idle"
@@ -15,11 +15,10 @@ type UploadState =
   | "error";
 type Diagnostics = GenerationDiagnostics;
 
-export default function CourseWorkspace({ course }: { course: Course }) {
+export default function CourseWorkspace({ course }: { course: CatalogCourse }) {
   const [status, setStatus] = useState<UploadState>("idle");
   const [noteId, setNoteId] = useState<string | null>(null);
   const [decks, setDecks] = useState<ExtractedDeck[]>([]);
-  const [blueprint, setBlueprint] = useState("");
   const [error, setError] = useState("");
   const [stats, setStats] = useState<{
     totalSlides: number;
@@ -54,20 +53,26 @@ export default function CourseWorkspace({ course }: { course: Course }) {
     const formData = new FormData();
     Array.from(files).forEach((file) => formData.append("files", file));
 
-    const response = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-    const payload = await response.json();
+    try {
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-    if (!response.ok) {
-      setError(payload.error ?? "Upload failed.");
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok || !payload) {
+        setError(payload?.error ?? `Upload failed (HTTP ${response.status}).`);
+        setStatus("error");
+        return;
+      }
+
+      setDecks(payload.decks);
+      setStatus("ready");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed.");
       setStatus("error");
-      return;
     }
-
-    setDecks(payload.decks);
-    setStatus("ready");
   }
 
   async function generate() {
@@ -81,7 +86,7 @@ export default function CourseWorkspace({ course }: { course: Course }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         courseId: course.id,
-        blueprint,
+        blueprintSections: course.sections,
         decks,
       }),
     });
@@ -107,16 +112,53 @@ export default function CourseWorkspace({ course }: { course: Course }) {
         <Metric label="Status" value={statusLabel(status)} />
       </div>
 
+      {course.sections.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-sm font-black uppercase tracking-[0.2em]">
+            Key exam blueprint for this course
+          </h2>
+          <p className="mt-1 text-xs text-[#635a4d]">
+            From your blueprint. Generated notes are organized to cover these.
+          </p>
+          <div className="mt-3 space-y-3">
+            {course.sections.map((section, index) => (
+              <div
+                key={`${section.title}-${index}`}
+                className="border border-[#17130f]/15 bg-[#fdf9ef] p-3"
+              >
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="font-black">
+                    {index + 1}. {section.title || "Untitled section"}
+                  </span>
+                  {section.weight && (
+                    <span className="shrink-0 text-xs font-bold text-[#d9482e]">
+                      {section.weight}
+                    </span>
+                  )}
+                </p>
+                {section.keyPoints.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#4d463e]">
+                    {section.keyPoints.map((point, pointIndex) => (
+                      <li key={pointIndex}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <label className="mt-6 flex min-h-44 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-[#17130f]/25 bg-[#fdf9ef] px-5 text-center transition-colors hover:border-[#d9482e]">
-        <span className="text-lg font-black">Drop in PPTX lecture files</span>
+        <span className="text-lg font-black">Drop in PPTX / PDF lecture files</span>
         <span className="mt-2 max-w-md text-sm leading-6 text-[#635a4d]">
-          Multiple decks are merged into one cleaned Markdown extract before
+          Multiple files are merged into one cleaned Markdown extract before
           note generation.
         </span>
         <input
           className="sr-only"
           type="file"
-          accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          accept=".pptx,.pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf"
           multiple
           onChange={(event) => uploadFiles(event.target.files)}
         />
@@ -158,18 +200,6 @@ export default function CourseWorkspace({ course }: { course: Course }) {
         </div>
       )}
 
-      <label className="mt-5 block">
-        <span className="text-sm font-black uppercase tracking-[0.2em]">
-          Blueprint focus
-        </span>
-        <textarea
-          className="mt-3 min-h-36 w-full resize-y border border-[#17130f]/20 bg-[#fdf9ef] p-4 text-base outline-none focus:border-[#d9482e]"
-          value={blueprint}
-          onChange={(event) => setBlueprint(event.target.value)}
-          placeholder="Paste units, chapters, exam blueprint, likely questions, or teacher hints."
-        />
-      </label>
-
       {error && (
         <p className="mt-4 border border-[#d9482e] bg-[#fff1ed] p-3 text-sm font-bold text-[#9f2d1d]">
           {error}
@@ -195,8 +225,12 @@ export default function CourseWorkspace({ course }: { course: Course }) {
               <>
                 <Line label="model" value={diagnostics.model} />
                 <Line
-                  label="route"
-                  value={diagnostics.usedFallback ? "rule-based fallback" : "Gemini API"}
+                  label="provider"
+                  value={
+                    diagnostics.usedFallback
+                      ? `rule-based fallback${diagnostics.provider !== "none" ? ` (${diagnostics.provider} returned nothing)` : ""}`
+                      : diagnostics.provider
+                  }
                 />
                 <Line label="finishReason" value={diagnostics.finishReason ?? "n/a"} />
                 <Line
@@ -232,7 +266,11 @@ export default function CourseWorkspace({ course }: { course: Course }) {
         <button
           className="mt-5 h-12 w-full bg-[#d9482e] px-5 text-sm font-black uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#b73622] disabled:cursor-not-allowed disabled:bg-[#c9c1b5]"
           type="button"
-          disabled={decks.length === 0 || status === "uploading" || status === "generating"}
+          disabled={
+            decks.length === 0 ||
+            status === "uploading" ||
+            status === "generating"
+          }
           onClick={generate}
         >
           {status === "generating" ? "Generating notes..." : "Generate short notes"}
@@ -281,7 +319,7 @@ function statusLabel(status: UploadState) {
     return "Ready";
   }
   if (status === "generating") {
-    return "Gemini";
+    return "Working";
   }
   if (status === "done") {
     return "Done";
